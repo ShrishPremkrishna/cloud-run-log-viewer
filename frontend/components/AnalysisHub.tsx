@@ -3,8 +3,20 @@
 import { useState } from "react"
 import { Brain, ArrowRightLeft, MessageSquare, Mail, Wrench, Send } from "lucide-react"
 
+interface AgentInstance {
+  id: string;
+  timestamp: string;
+  status: "SUCCESS" | "FAILURE" | "IN_PROGRESS";
+  email?: string;
+  details?: {
+    inputEmail: string;
+    agentResponse: string;
+    toolsUsed: string[];
+  };
+}
+
 interface AnalysisHubProps {
-  selectedInstance: any
+  selectedInstance: AgentInstance | null
 }
 
 export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
@@ -107,16 +119,9 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
                 <Mail className="w-5 h-5 mr-2 text-green-400" />
                 Input Email
               </h3>
-              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300">
+              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300 max-h-60 overflow-y-auto">
                 <pre className="whitespace-pre-wrap">
-                  {`From: user@example.com
-Subject: Account Status Inquiry
-Date: ${new Date().toLocaleString()}
-
-Hi, I need to check my account status and recent transactions. 
-Can you help me with this?
-
-Thanks!`}
+                  {selectedInstance.details?.inputEmail || "No input email found."}
                 </pre>
               </div>
             </div>
@@ -127,15 +132,9 @@ Thanks!`}
                 <ArrowRightLeft className="w-5 h-5 mr-2 text-blue-400" />
                 Agent Response
               </h3>
-              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300">
+              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300 max-h-60 overflow-y-auto">
                 <pre className="whitespace-pre-wrap">
-                  {`Hello! I've checked your account status and recent transactions.
-
-Account Status: Active
-Recent Transactions: 3 transactions in the last 30 days
-Last Login: ${new Date(Date.now() - 86400000).toLocaleString()}
-
-Is there anything specific you'd like to know about your account?`}
+                  {selectedInstance.details?.agentResponse || "No agent response found."}
                 </pre>
               </div>
             </div>
@@ -147,14 +146,18 @@ Is there anything specific you'd like to know about your account?`}
                 Tools Used
               </h3>
               <div className="flex flex-wrap gap-2">
-                {["get_user_data", "query_transactions", "check_account_status", "send_email"].map((tool) => (
-                  <span
-                    key={tool}
-                    className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm font-mono border border-gray-600"
-                  >
-                    {tool}
-                  </span>
-                ))}
+                {selectedInstance.details?.toolsUsed && selectedInstance.details.toolsUsed.length > 0 ? (
+                  selectedInstance.details.toolsUsed.map((tool) => (
+                    <span
+                      key={tool}
+                      className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm font-mono border border-gray-600"
+                    >
+                      {tool}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-gray-500 text-sm">No tools were used.</span>
+                )}
               </div>
             </div>
           </div>

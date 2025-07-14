@@ -10,6 +10,11 @@ interface AgentInstance {
   timestamp: string
   status: "SUCCESS" | "FAILURE" | "IN_PROGRESS"
   email?: string
+  details?: {
+    inputEmail: string
+    agentResponse: string
+    toolsUsed: string[]
+  }
 }
 
 export default function App() {
@@ -20,70 +25,86 @@ export default function App() {
   const [severityFilter, setSeverityFilter] = useState("ALL")
   const [searchFilter, setSearchFilter] = useState("")
 
-  // New state for agent instances
-  const [agentInstances, setAgentInstances] = useState<AgentInstance[]>([
-    {
-      id: "agent-001",
-      timestamp: new Date(Date.now() - 3600000).toISOString(),
-      status: "SUCCESS",
-      email: "user@example.com",
-    },
-    {
-      id: "agent-002",
-      timestamp: new Date(Date.now() - 1800000).toISOString(),
-      status: "FAILURE",
-      email: "admin@company.com",
-    },
-    {
-      id: "agent-003",
-      timestamp: new Date().toISOString(),
-      status: "IN_PROGRESS",
-      email: "support@service.com",
-    },
-  ])
+  // State for agent instances, now initialized as empty.
+  const [agentInstances, setAgentInstances] = useState<AgentInstance[]>([])
   const [selectedInstance, setSelectedInstance] = useState<AgentInstance | null>(null)
 
   useEffect(() => {
-    // WebSocket connection logic with localhost fix
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
-    const host = window.location.hostname === 'localhost' ? 'localhost:5001' : window.location.host;
-    const wsUrl = `${protocol}//${host}`
-    const ws = new WebSocket(wsUrl)
+    let ws: WebSocket;
+    let reconnectTimeout: NodeJS.Timeout;
 
-    ws.onopen = () => {
-      console.log("WebSocket connected")
-      setLoading(false)
-      setError(null)
-    }
+    const connectWebSocket = () => {
+      // WebSocket connection logic with localhost fix
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+      const host = window.location.hostname === 'localhost' ? 'localhost:5001' : window.location.host;
+      const wsUrl = `${protocol}//${host}`
+      
+      ws = new WebSocket(wsUrl)
 
-    ws.onmessage = (event) => {
-      try {
-        const newLogs = JSON.parse(event.data)
-        if (Array.isArray(newLogs)) {
-          setLogs((prevLogs) => [...prevLogs, ...newLogs])
+      ws.onopen = () => {
+        console.log("WebSocket connected")
+        setLoading(false)
+        setError(null)
+      }
+
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          
+          switch (message.type) {
+            case 'LOG_STREAM':
+              setLogs((prevLogs) => [...prevLogs, ...message.payload]);
+              break;
+            case 'ALL_INSTANCES':
+              setAgentInstances(message.payload);
+              break;
+            case 'INSTANCE_UPDATE':
+              setAgentInstances(prevInstances => {
+                const existingIndex = prevInstances.findIndex(inst => inst.id === message.payload.id);
+                if (existingIndex > -1) {
+                  // Update existing instance
+                  const newInstances = [...prevInstances];
+                  newInstances[existingIndex] = message.payload;
+                  return newInstances;
+                } else {
+                  // Add new instance
+                  return [message.payload, ...prevInstances];
+                }
+              });
+              break;
+            default:
+              console.warn("Unknown message type received:", message.type);
+          }
+
+        } catch (e) {
+          console.error("Failed to parse message data:", e)
         }
-      } catch (e) {
-        console.error("Failed to parse log data:", e)
+      }
+
+      ws.onerror = (err) => {
+        console.error("WebSocket error:", err)
+        setError("Connection to log stream failed. Will attempt to reconnect.")
+        setLoading(false)
+        ws.close(); // Ensure connection is closed before attempting to reconnect
+      }
+
+      ws.onclose = () => {
+        console.log("WebSocket connection closed. Reconnecting in 5 seconds...");
+        setError("Connection lost. Attempting to reconnect...");
+        setLoading(false)
+        // Schedule reconnection with a delay
+        reconnectTimeout = setTimeout(connectWebSocket, 5000);
       }
     }
 
-    ws.onerror = (err) => {
-      console.error("WebSocket error:", err)
-      setError("Connection to log stream failed. Retrying...")
-      setLoading(false)
-    }
-
-    ws.onclose = () => {
-      console.log("WebSocket connection closed")
-      setError("Connection lost. Retrying...")
-      setLoading(false)
-      setTimeout(() => {
-        window.location.reload()
-      }, 5000)
-    }
+    connectWebSocket();
 
     return () => {
-      ws.close()
+      // Cleanup on component unmount
+      clearTimeout(reconnectTimeout);
+      if (ws) {
+        ws.close();
+      }
     }
   }, [])
 

@@ -6,6 +6,11 @@ interface AgentInstance {
   timestamp: string
   status: "SUCCESS" | "FAILURE" | "IN_PROGRESS"
   email?: string
+  details?: {
+    inputEmail: string
+    agentResponse: string
+    toolsUsed: string[]
+  }
 }
 
 interface AgentInstancesPanelProps {
