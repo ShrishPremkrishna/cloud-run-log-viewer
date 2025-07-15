@@ -39,24 +39,22 @@ export function LogItem({ log }: LogItemProps) {
 
   return (
     <div
-      className={`font-mono text-sm p-3 bg-gray-800/50 border-l-2 ${colors.border} hover:bg-gray-800/70 transition-colors`}
+      className={`font-mono text-sm p-4 mb-3 bg-gray-800 border border-gray-700 rounded-lg shadow-sm transition-colors`}
     >
-      <div className="flex justify-between items-start mb-2">
-        <div className="flex items-center space-x-2">
-          <span className={`px-2 py-0.5 text-xs font-medium rounded border ${colors.badge}`}>
-            {logData.severity || "LOG"}
+      <div className="flex items-center space-x-2 mb-2">
+        <span className={`px-2 py-0.5 text-xs font-medium rounded border ${colors.badge}`}>{logData.severity || "LOG"}</span>
+        {logData.type === "structured" && logData.module && (
+          <span className="text-gray-400 text-xs">
+            {logData.module} ({logData.file}:{logData.line})
           </span>
-          {logData.type === "structured" && logData.module && (
-            <span className="text-gray-400 text-xs">
-              {logData.module} ({logData.file}:{logData.line})
-            </span>
-          )}
-        </div>
-        <span className="text-gray-500 text-xs whitespace-nowrap ml-2">
+        )}
+      </div>
+      <pre className="whitespace-pre-wrap text-gray-300 text-xs leading-relaxed break-words">{logData.message}</pre>
+      <div className="flex justify-end mt-2">
+        <span className="text-gray-500 text-xs text-right">
           {new Date(log.originalTimestamp).toLocaleString()}
         </span>
       </div>
-      <pre className="whitespace-pre-wrap text-gray-300 text-xs leading-relaxed">{logData.message}</pre>
     </div>
   )
 } 

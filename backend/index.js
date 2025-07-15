@@ -51,26 +51,25 @@ const wss = new WebSocket.Server({ server });
 // Store connected WebSocket clients
 const clients = new Set();
 
-// --- Fetch historical logs for the last 24 hours ---
+// --- Fetch the most recent 1000 logs (no time filter) ---
 async function fetchHistoricalLogs() {
   let filter;
-  const now = new Date();
-  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   if (serviceName) {
-    filter = `resource.type="cloud_run_revision" AND resource.labels.service_name=\"${serviceName}\" AND timestamp >= \"${yesterday.toISOString()}\"`;
+    filter = `resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${serviceName}\"`;
   } else {
-    filter = `logName=\"projects/${projectId}/logs/run.googleapis.com%2Frequests\" AND timestamp >= \"${yesterday.toISOString()}\"`;
+    filter = `logName=\"projects/${projectId}/logs/run.googleapis.com%2Frequests\"`;
   }
   try {
     const [entries] = await logging.getEntries({
       filter,
-      orderBy: 'timestamp asc',
-      pageSize: 1000, // reasonable cap
+      orderBy: 'timestamp desc',
+      pageSize: 1000, // most recent 1000 logs
     });
+    // Do NOT reverse; keep newest-first
     return entries.map((logEntry) => {
       const plainLogEntry = JSON.parse(JSON.stringify(logEntry));
       const rawMessage = plainLogEntry.textPayload ||
-        (plainLogEntry.jsonPayload ? JSON.stringify(plainLogEntry.jsonPayload, null, 2) : null);
+        (plainLogEntry.jsonPayload ? JSON.stringify(logEntry.jsonPayload, null, 2) : null);
       if (!rawMessage) return null;
       let timestamp;
       if (plainLogEntry.timestamp && plainLogEntry.timestamp.seconds) {

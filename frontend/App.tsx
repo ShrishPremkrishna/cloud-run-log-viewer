@@ -54,8 +54,14 @@ export default function App() {
           
           switch (message.type) {
             case 'HISTORICAL_LOGS': {
-              // Remove duplicates by timestamp+message
+              // Set logs as-is (newest-first)
+              setLogs(message.payload);
+              setHistoricalLoaded(true);
+              break;
+            }
+            case 'LOG_STREAM':
               setLogs((prevLogs) => {
+                // Prepend new logs to the top, remove duplicates
                 const seen = new Set();
                 const allLogs = [...message.payload, ...prevLogs];
                 const deduped = allLogs.filter((log) => {
@@ -64,26 +70,6 @@ export default function App() {
                   seen.add(key);
                   return true;
                 });
-                // Sort by timestamp ascending
-                deduped.sort((a, b) => new Date(a.originalTimestamp).getTime() - new Date(b.originalTimestamp).getTime());
-                return deduped;
-              });
-              setHistoricalLoaded(true);
-              break;
-            }
-            case 'LOG_STREAM':
-              setLogs((prevLogs) => {
-                // Remove duplicates by timestamp+message
-                const seen = new Set();
-                const allLogs = [...prevLogs, ...message.payload];
-                const deduped = allLogs.filter((log) => {
-                  const key = log.originalTimestamp + '|' + (log.log?.message || '');
-                  if (seen.has(key)) return false;
-                  seen.add(key);
-                  return true;
-                });
-                // Sort by timestamp ascending
-                deduped.sort((a, b) => new Date(a.originalTimestamp).getTime() - new Date(b.originalTimestamp).getTime());
                 return deduped;
               });
               break;
@@ -145,7 +131,7 @@ export default function App() {
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center text-gray-400">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p>Loading logs from the past 24 hours...</p>
+          <p>Loading last 1000 logs...</p>
         </div>
       </div>
     )
@@ -182,8 +168,8 @@ export default function App() {
 
       {/* Three Panel Layout */}
       <div className="flex h-[calc(100vh-80px)]">
-        {/* Panel 1: Live Log Stream (33%) */}
-        <div className="w-1/3 min-w-0">
+        {/* Panel 1: Live Log Stream (smaller) */}
+        <div className="basis-1/4 min-w-0">
           <LiveLogPanel
             logs={logs}
             searchFilter={searchFilter}
@@ -195,13 +181,13 @@ export default function App() {
           />
         </div>
 
-        {/* Panel 2: Analysis Hub (33%) */}
-        <div className="w-1/3 min-w-0">
+        {/* Panel 2: Analysis Hub (larger) */}
+        <div className="flex-1 min-w-0">
           <AnalysisHub selectedInstance={selectedInstance} />
         </div>
 
-        {/* Panel 3: Agent Instances (33%) */}
-        <div className="w-1/3 min-w-0">
+        {/* Panel 3: Agent Instances (smaller) */}
+        <div className="basis-1/4 min-w-0">
           <AgentInstancesPanel
             instances={agentInstances}
             selectedInstance={selectedInstance}
