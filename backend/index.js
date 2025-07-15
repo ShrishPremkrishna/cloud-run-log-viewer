@@ -51,13 +51,67 @@ const wss = new WebSocket.Server({ server });
 // Store connected WebSocket clients
 const clients = new Set();
 
-wss.on("connection", (ws) => {
+// --- Fetch historical logs for the last 24 hours ---
+async function fetchHistoricalLogs() {
+  let filter;
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  if (serviceName) {
+    filter = `resource.type="cloud_run_revision" AND resource.labels.service_name=\"${serviceName}\" AND timestamp >= \"${yesterday.toISOString()}\"`;
+  } else {
+    filter = `logName=\"projects/${projectId}/logs/run.googleapis.com%2Frequests\" AND timestamp >= \"${yesterday.toISOString()}\"`;
+  }
+  try {
+    const [entries] = await logging.getEntries({
+      filter,
+      orderBy: 'timestamp asc',
+      pageSize: 1000, // reasonable cap
+    });
+    return entries.map((logEntry) => {
+      const plainLogEntry = JSON.parse(JSON.stringify(logEntry));
+      const rawMessage = plainLogEntry.textPayload ||
+        (plainLogEntry.jsonPayload ? JSON.stringify(plainLogEntry.jsonPayload, null, 2) : null);
+      if (!rawMessage) return null;
+      let timestamp;
+      if (plainLogEntry.timestamp && plainLogEntry.timestamp.seconds) {
+        timestamp = new Date(
+          plainLogEntry.timestamp.seconds * 1000 +
+          (plainLogEntry.timestamp.nanos || 0) / 1000000
+        );
+      } else {
+        timestamp = new Date();
+      }
+      const parsedLog = parseLogMessage(rawMessage);
+      return {
+        log: parsedLog,
+        originalTimestamp: timestamp.toISOString(),
+        severity: plainLogEntry.severity || "DEFAULT",
+        rawMessage: rawMessage,
+      };
+    }).filter(Boolean);
+  } catch (err) {
+    console.error("Failed to fetch historical logs:", err);
+    return [];
+  }
+}
+
+wss.on("connection", async (ws) => {
   console.log("New WebSocket connection");
   clients.add(ws);
 
   // When a new client connects, send them the current state of completed instances
   if (completedInstances.length > 0) {
       ws.send(JSON.stringify({ type: 'ALL_INSTANCES', payload: completedInstances }));
+  }
+
+  // Send historical logs for the last 24 hours
+  try {
+    const historicalLogs = await fetchHistoricalLogs();
+    if (historicalLogs.length > 0) {
+      ws.send(JSON.stringify({ type: 'HISTORICAL_LOGS', payload: historicalLogs }));
+    }
+  } catch (e) {
+    console.error("Error sending historical logs:", e);
   }
 
   // Send a heartbeat to keep connection alive
@@ -288,7 +342,7 @@ app.get("/logs", (req, res) => {
 
   const logStream = logging
     .tailEntries({
-      resourceNames: [`projects/${projectId}`],
+        resourceNames: [`projects/${projectId}`],
       filter: filter,
     })
     .on("error", (err) => {
@@ -332,7 +386,7 @@ app.get("/logs", (req, res) => {
 
       if (logs.length > 0) {
         res.write(`data: ${JSON.stringify(logs)}\n\n`);
-      }
+  }
     });
 
   req.on("close", () => {

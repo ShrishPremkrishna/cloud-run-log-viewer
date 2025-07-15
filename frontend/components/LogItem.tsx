@@ -53,7 +53,7 @@ export function LogItem({ log }: LogItemProps) {
           )}
         </div>
         <span className="text-gray-500 text-xs whitespace-nowrap ml-2">
-          {new Date(log.originalTimestamp).toLocaleTimeString()}
+          {new Date(log.originalTimestamp).toLocaleString()}
         </span>
       </div>
       <pre className="whitespace-pre-wrap text-gray-300 text-xs leading-relaxed">{logData.message}</pre>

@@ -20,6 +20,7 @@ interface AgentInstance {
 export default function App() {
   const [logs, setLogs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [historicalLoaded, setHistoricalLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [hideNoNewEmails, setHideNoNewEmails] = useState(false)
   const [severityFilter, setSeverityFilter] = useState("ALL")
@@ -52,8 +53,39 @@ export default function App() {
           const message = JSON.parse(event.data);
           
           switch (message.type) {
+            case 'HISTORICAL_LOGS': {
+              // Remove duplicates by timestamp+message
+              setLogs((prevLogs) => {
+                const seen = new Set();
+                const allLogs = [...message.payload, ...prevLogs];
+                const deduped = allLogs.filter((log) => {
+                  const key = log.originalTimestamp + '|' + (log.log?.message || '');
+                  if (seen.has(key)) return false;
+                  seen.add(key);
+                  return true;
+                });
+                // Sort by timestamp ascending
+                deduped.sort((a, b) => new Date(a.originalTimestamp).getTime() - new Date(b.originalTimestamp).getTime());
+                return deduped;
+              });
+              setHistoricalLoaded(true);
+              break;
+            }
             case 'LOG_STREAM':
-              setLogs((prevLogs) => [...prevLogs, ...message.payload]);
+              setLogs((prevLogs) => {
+                // Remove duplicates by timestamp+message
+                const seen = new Set();
+                const allLogs = [...prevLogs, ...message.payload];
+                const deduped = allLogs.filter((log) => {
+                  const key = log.originalTimestamp + '|' + (log.log?.message || '');
+                  if (seen.has(key)) return false;
+                  seen.add(key);
+                  return true;
+                });
+                // Sort by timestamp ascending
+                deduped.sort((a, b) => new Date(a.originalTimestamp).getTime() - new Date(b.originalTimestamp).getTime());
+                return deduped;
+              });
               break;
             case 'ALL_INSTANCES':
               setAgentInstances(message.payload);
@@ -108,12 +140,12 @@ export default function App() {
     }
   }, [])
 
-  if (loading) {
+  if (loading || !historicalLoaded) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center text-gray-400">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p>Connecting to AI Agent Dashboard...</p>
+          <p>Loading logs from the past 24 hours...</p>
         </div>
       </div>
     )
