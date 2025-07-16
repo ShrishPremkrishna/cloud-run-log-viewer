@@ -16,7 +16,7 @@ interface AgentInstance {
 interface AgentInstancesPanelProps {
   instances: AgentInstance[]
   selectedInstance: AgentInstance | null
-  onSelectInstance: (instance: AgentInstance) => void
+  onSelectInstance: (instance: AgentInstance | null) => void
 }
 
 export function AgentInstancesPanel({ instances, selectedInstance, onSelectInstance }: AgentInstancesPanelProps) {
@@ -64,7 +64,7 @@ export function AgentInstancesPanel({ instances, selectedInstance, onSelectInsta
             instances.map((instance) => (
               <div
                 key={instance.id}
-                onClick={() => onSelectInstance(instance)}
+                onClick={() => onSelectInstance(selectedInstance?.id === instance.id ? null : instance)}
                 className={`p-4 rounded-lg border cursor-pointer transition-all hover:bg-gray-800/70 ${
                   selectedInstance?.id === instance.id
                     ? "border-blue-500 bg-blue-900/20 shadow-lg"

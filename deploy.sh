@@ -77,7 +77,7 @@ gcloud run deploy $SERVICE_NAME \
   --platform managed \
   --region $REGION \
   --allow-unauthenticated \
-  --set-env-vars="GCP_PROJECT_ID=$PROJECT_ID,GCP_CLOUD_RUN_SERVICE_NAME=hi,GCP_KEY_PATH=/app/service-account.json" \
+  --set-env-vars="GCP_PROJECT_ID=$PROJECT_ID,GCP_CLOUD_RUN_SERVICE_NAME_HI=hi,GCP_CLOUD_RUN_SERVICE_NAME_TESTING=testing,GCP_KEY_PATH=/app/service-account.json" \
   --memory 512Mi \
   --cpu 1 \
   --cpu-boost \

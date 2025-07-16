@@ -6,10 +6,12 @@ interface LiveLogPanelProps {
   logs: any[]
   searchFilter: string
   setSearchFilter: (value: string) => void
-  severityFilter: string
-  setSeverityFilter: (value: string) => void
+  severityFilter: string[]
+  toggleSeverity: (level: string) => void
   hideNoNewEmails: boolean
   setHideNoNewEmails: (value: boolean) => void
+  isFiltered?: boolean
+  onShowAllLogs?: () => void
 }
 
 export function LiveLogPanel({
@@ -17,15 +19,17 @@ export function LiveLogPanel({
   searchFilter,
   setSearchFilter,
   severityFilter,
-  setSeverityFilter,
+  toggleSeverity,
   hideNoNewEmails,
   setHideNoNewEmails,
+  isFiltered,
+  onShowAllLogs,
 }: LiveLogPanelProps) {
   const filteredLogs = logs.filter((log) => {
     if (hideNoNewEmails && log.log.message.includes("No new emails to process.")) {
       return false
     }
-    if (severityFilter !== "ALL" && log.log.severity?.toUpperCase() !== severityFilter) {
+    if (severityFilter.length > 0 && !severityFilter.includes(log.log.severity?.toUpperCase())) {
       return false
     }
     if (searchFilter && !log.log.message.toLowerCase().includes(searchFilter.toLowerCase())) {
@@ -43,6 +47,21 @@ export function LiveLogPanel({
           Live Log Stream
         </h2>
 
+        {/* Filtered Banner */}
+        {isFiltered && (
+          <div className="mb-3 p-2 bg-blue-900/30 border border-blue-500/30 rounded flex items-center justify-between">
+            <span className="text-blue-300 text-xs">Showing logs for selected agent run</span>
+            {onShowAllLogs && (
+              <button
+                onClick={onShowAllLogs}
+                className="ml-2 px-3 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700 transition"
+              >
+                Show All Logs
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Search Input */}
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -57,14 +76,14 @@ export function LiveLogPanel({
 
         {/* Severity Filter */}
         <div className="flex flex-wrap gap-2 mb-3">
-          {["ALL", "INFO", "WARNING", "ERROR"].map((level) => (
+          {["INFO", "WARNING", "ERROR"].map((level) => (
             <button
               key={level}
-              onClick={() => setSeverityFilter(level)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                severityFilter === level
-                  ? "bg-blue-600 text-white shadow-lg"
-                  : "bg-gray-600 text-gray-300 hover:bg-gray-500"
+              onClick={() => toggleSeverity(level)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all border ${
+                severityFilter.includes(level)
+                  ? "bg-blue-600 text-white shadow-lg border-blue-400"
+                  : "bg-gray-600 text-gray-300 hover:bg-gray-500 border-gray-500"
               }`}
             >
               {level}
