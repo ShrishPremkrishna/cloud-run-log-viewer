@@ -2,4 +2,135 @@
  
 @tailwind base;
 @tailwind components;
-@tailwind utilities; 
+@tailwind utilities;
+
+/* Estate Parrot Color Palette - Light Mode */
+:root {
+  /* Backgrounds */
+  --estate-background-white: #FFFFFF;
+  --estate-background-light-gray: #F8F8F8;
+  
+  /* Text Colors */
+  --estate-text-primary: #333333;
+  --estate-text-secondary: #666666;
+  
+  /* Brand Greens */
+  --estate-green-primary: #34683D;
+  --estate-green-secondary: #669966;
+  
+  /* Accent Colors */
+  --estate-accent-red: #DC2626;
+  --estate-accent-yellow: #F59E0B;
+  --estate-accent-green: #10B981;
+  
+  /* Borders & Dividers */
+  --estate-border-light: #E0E0E0;
+  --estate-border-medium: #D1D5DB;
+}
+
+/* Estate Parrot Color Palette - Dark Mode */
+.dark {
+  /* Backgrounds */
+  --estate-background-white: #0A0A0A;
+  --estate-background-light-gray: #1A1A1A;
+  
+  /* Text Colors */
+  --estate-text-primary: #FFFFFF;
+  --estate-text-secondary: #B0B0B0;
+  
+  /* Brand Greens - Neon Green for Dark Mode */
+  --estate-green-primary: #00FF41;
+  --estate-green-secondary: #00CC33;
+  
+  /* Accent Colors */
+  --estate-accent-red: #FF4444;
+  --estate-accent-yellow: #FFD700;
+  --estate-accent-green: #00FF41;
+  
+  /* Borders & Dividers */
+  --estate-border-light: #333333;
+  --estate-border-medium: #444444;
+}
+
+/* Custom utility classes for Estate Parrot colors */
+.bg-estate-white { background-color: var(--estate-background-white); }
+.bg-estate-light-gray { background-color: var(--estate-background-light-gray); }
+.bg-estate-green-primary { background-color: var(--estate-green-primary); }
+.bg-estate-green-secondary { background-color: var(--estate-green-secondary); }
+
+.text-estate-primary { color: var(--estate-text-primary); }
+.text-estate-secondary { color: var(--estate-text-secondary); }
+.text-estate-white { color: var(--estate-background-white); }
+
+.border-estate-light { border-color: var(--estate-border-light); }
+.border-estate-medium { border-color: var(--estate-border-medium); }
+
+/* Dark mode specific utilities */
+.dark\:bg-estate-white { background-color: var(--estate-background-white); }
+.dark\:bg-estate-light-gray { background-color: var(--estate-background-light-gray); }
+.dark\:text-estate-primary { color: var(--estate-text-primary); }
+.dark\:text-estate-secondary { color: var(--estate-text-secondary); }
+.dark\:border-estate-light { border-color: var(--estate-border-light); }
+.dark\:border-estate-medium { border-color: var(--estate-border-medium); }
+
+/* Neon Green Effects for Dark Mode */
+.dark .neon-glow {
+  box-shadow: 0 0 10px #00FF41, 0 0 20px #00FF41, 0 0 30px #00FF41;
+}
+
+.dark .neon-border {
+  border: 1px solid #00FF41;
+  box-shadow: 0 0 5px #00FF41;
+}
+
+.dark .neon-text {
+  text-shadow: 0 0 5px #00FF41, 0 0 10px #00FF41;
+}
+
+.dark .neon-bg {
+  background: linear-gradient(45deg, #00FF41, #00CC33);
+  box-shadow: 0 0 15px #00FF41;
+}
+
+.dark .neon-pulse {
+  animation: neon-pulse 2s infinite;
+}
+
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 5px #00FF41, 0 0 10px #00FF41;
+  }
+  50% {
+    box-shadow: 0 0 15px #00FF41, 0 0 25px #00FF41, 0 0 35px #00FF41;
+  }
+}
+
+.dark .neon-hover:hover {
+  box-shadow: 0 0 10px #00FF41, 0 0 20px #00FF41;
+  transform: translateY(-1px);
+}
+
+.dark .neon-focus:focus {
+  box-shadow: 0 0 0 3px rgba(0, 255, 65, 0.3), 0 0 10px #00FF41;
+}
+
+/* Enhanced dark mode button styles */
+.dark .btn-neon {
+  background: linear-gradient(45deg, #00FF41, #00CC33);
+  border: 1px solid #00FF41;
+  box-shadow: 0 0 10px #00FF41;
+  transition: all 0.3s ease;
+}
+
+.dark .btn-neon:hover {
+  box-shadow: 0 0 20px #00FF41, 0 0 30px #00FF41;
+  transform: translateY(-2px);
+}
+
+/* Neon accent for active states */
+.dark .active-neon {
+  background: linear-gradient(45deg, #00FF41, #00CC33);
+  color: #000;
+  box-shadow: 0 0 15px #00FF41;
+  text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+} 

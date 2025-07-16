@@ -50,13 +50,13 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
 
   if (!selectedInstance) {
     return (
-      <div className="flex flex-col h-full bg-gray-900 border-r border-gray-700">
-        <div className="p-4 border-b border-gray-700 bg-gray-800/50">
-          <h2 className="text-lg font-semibold text-white">Analysis Hub</h2>
+      <div className="flex flex-col h-full bg-estate-white border-r border-estate-light transition-colors duration-200">
+        <div className="p-4 border-b border-estate-light bg-estate-light-gray transition-colors duration-200">
+          <h2 className="text-lg font-semibold text-estate-primary transition-colors duration-200 dark:neon-text">Analysis Hub</h2>
         </div>
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center text-gray-500">
-            <Brain className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <div className="text-center text-estate-secondary transition-colors duration-200">
+            <Brain className="w-16 h-16 mx-auto mb-4 opacity-50 dark:text-estate-green-primary dark:neon-text" />
             <p className="text-lg mb-2">No Instance Selected</p>
             <p className="text-sm">Select an agent instance to begin analysis</p>
           </div>
@@ -66,21 +66,21 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-gray-900 border-r border-gray-700">
+    <div className="flex flex-col h-full bg-estate-white border-r border-estate-light transition-colors duration-200">
       {/* Header with Tabs */}
-      <div className="p-4 border-b border-gray-700 bg-gray-800/50">
-        <h2 className="text-lg font-semibold text-white mb-4">Analysis Hub</h2>
-        <div className="flex space-x-1 bg-gray-700 p-1 rounded-lg">
+      <div className="p-4 border-b border-estate-light bg-estate-light-gray transition-colors duration-200">
+        <h2 className="text-lg font-semibold text-estate-primary mb-4 transition-colors duration-200 dark:neon-text">Analysis Hub</h2>
+        <div className="flex space-x-1 bg-estate-white p-1 rounded-lg border border-estate-light transition-colors duration-200 dark:neon-border">
           {tabs.map((tab) => {
             const Icon = tab.icon
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all ${
+                className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
                   activeTab === tab.id
-                    ? "bg-blue-600 text-white shadow-lg"
-                    : "text-gray-300 hover:text-white hover:bg-gray-600"
+                    ? "bg-estate-green-primary text-estate-white shadow-lg dark:active-neon"
+                    : "text-estate-primary hover:text-estate-green-primary hover:bg-estate-light-gray dark:neon-hover"
                 }`}
               >
                 <Icon className="w-4 h-4 mr-2" />
@@ -95,12 +95,12 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
       <div className="flex-1 overflow-y-auto p-4">
         {activeTab === "summary" && (
           <div className="space-y-4">
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-white font-medium mb-4 flex items-center">
-                <Brain className="w-5 h-5 mr-2 text-blue-400" />
+            <div className="bg-estate-white rounded-lg p-6 border border-estate-light shadow-sm transition-colors duration-200 dark:neon-border">
+              <h3 className="text-estate-primary font-medium mb-4 flex items-center transition-colors duration-200 dark:neon-text">
+                <Brain className="w-5 h-5 mr-2 text-estate-green-primary dark:neon-text" />
                 AI-Generated Summary
               </h3>
-              <div className="text-gray-300 leading-relaxed">
+              <div className="text-estate-primary leading-relaxed transition-colors duration-200">
                 <p>
                   This agent instance processed an email request and successfully completed its task. The agent utilized
                   multiple tools including database queries and API calls to generate a comprehensive response.
@@ -114,12 +114,12 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
         {activeTab === "io" && (
           <div className="space-y-4">
             {/* Input Email Card */}
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-white font-medium mb-4 flex items-center">
-                <Mail className="w-5 h-5 mr-2 text-green-400" />
+            <div className="bg-estate-white rounded-lg p-6 border border-estate-light shadow-sm transition-colors duration-200 dark:neon-border">
+              <h3 className="text-estate-primary font-medium mb-4 flex items-center transition-colors duration-200 dark:neon-text">
+                <Mail className="w-5 h-5 mr-2 text-estate-green-primary dark:neon-text" />
                 Input Email
               </h3>
-              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300 max-h-60 overflow-y-auto">
+              <div className="bg-estate-light-gray rounded-md p-4 font-mono text-sm text-estate-primary max-h-60 overflow-y-auto transition-colors duration-200 dark:neon-border">
                 <pre className="whitespace-pre-wrap">
                   {selectedInstance.details?.inputEmail || "No input email found."}
                 </pre>
@@ -127,12 +127,12 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
             </div>
 
             {/* Agent Response Card */}
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-white font-medium mb-4 flex items-center">
-                <ArrowRightLeft className="w-5 h-5 mr-2 text-blue-400" />
+            <div className="bg-estate-white rounded-lg p-6 border border-estate-light shadow-sm transition-colors duration-200 dark:neon-border">
+              <h3 className="text-estate-primary font-medium mb-4 flex items-center transition-colors duration-200 dark:neon-text">
+                <ArrowRightLeft className="w-5 h-5 mr-2 text-estate-green-primary dark:neon-text" />
                 Agent Response
               </h3>
-              <div className="bg-gray-900 rounded-md p-4 font-mono text-sm text-gray-300 max-h-60 overflow-y-auto">
+              <div className="bg-estate-light-gray rounded-md p-4 font-mono text-sm text-estate-primary max-h-60 overflow-y-auto transition-colors duration-200 dark:neon-border">
                 <pre className="whitespace-pre-wrap">
                   {selectedInstance.details?.agentResponse || "No agent response found."}
                 </pre>
@@ -140,9 +140,9 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
             </div>
 
             {/* Tools Used Card */}
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-              <h3 className="text-white font-medium mb-4 flex items-center">
-                <Wrench className="w-5 h-5 mr-2 text-yellow-400" />
+            <div className="bg-estate-white rounded-lg p-6 border border-estate-light shadow-sm transition-colors duration-200 dark:neon-border">
+              <h3 className="text-estate-primary font-medium mb-4 flex items-center transition-colors duration-200 dark:neon-text">
+                <Wrench className="w-5 h-5 mr-2 text-estate-accent-yellow dark:neon-text" />
                 Tools Used
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -150,13 +150,13 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
                   selectedInstance.details.toolsUsed.map((tool) => (
                     <span
                       key={tool}
-                      className="px-3 py-1 bg-gray-700 text-gray-300 rounded-full text-sm font-mono border border-gray-600"
+                      className="px-3 py-1 bg-estate-light-gray text-estate-primary rounded-full text-sm font-mono border border-estate-light transition-colors duration-200 dark:neon-border dark:neon-text"
                     >
                       {tool}
                     </span>
                   ))
                 ) : (
-                  <span className="text-gray-500 text-sm">No tools were used.</span>
+                  <span className="text-estate-secondary text-sm transition-colors duration-200">No tools were used.</span>
                 )}
               </div>
             </div>
@@ -168,16 +168,16 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
             {/* Messages */}
             <div className="flex-1 space-y-4 mb-4 overflow-y-auto">
               {chatMessages.length === 0 ? (
-                <div className="text-center text-gray-500 py-8">
-                  <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <div className="text-center text-estate-secondary py-8 transition-colors duration-200">
+                  <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50 dark:text-estate-green-primary dark:neon-text" />
                   <p>Start a conversation about this agent instance</p>
                 </div>
               ) : (
                 chatMessages.map((message, idx) => (
                   <div key={idx} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div
-                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                        message.role === "user" ? "bg-blue-600 text-white" : "bg-gray-700 text-gray-300"
+                      className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg transition-colors duration-200 ${
+                        message.role === "user" ? "bg-estate-green-primary text-estate-white dark:neon-bg" : "bg-estate-light-gray text-estate-primary dark:neon-border"
                       }`}
                     >
                       <p className="text-sm">{message.content}</p>
@@ -195,11 +195,11 @@ export function AnalysisHub({ selectedInstance }: AnalysisHubProps) {
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
                 placeholder="Ask about this agent instance..."
-                className="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-4 py-2 bg-estate-white border border-estate-medium rounded-lg text-estate-primary placeholder-estate-secondary focus:outline-none focus:ring-2 focus:ring-estate-green-primary focus:border-estate-green-primary transition-colors duration-200 dark:neon-focus"
               />
               <button
                 onClick={handleSendMessage}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-estate-green-primary text-estate-white rounded-lg hover:bg-estate-green-secondary transition-colors duration-200 dark:btn-neon"
               >
                 <Send className="w-4 h-4" />
               </button>

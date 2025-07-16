@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from "react"
 import { LiveLogPanel } from "./components/LiveLogPanel"
 import { AnalysisHub } from "./components/AnalysisHub"
 import { AgentInstancesPanel } from "./components/AgentInstancesPanel"
+import { ThemeToggle } from "./components/ThemeToggle"
+import { useTheme } from "./hooks/useTheme"
 
 interface AgentInstance {
   id: string
@@ -19,6 +21,7 @@ interface AgentInstance {
 }
 
 export default function App() {
+  const { theme } = useTheme();
   const [logs, setLogs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [historicalLoaded, setHistoricalLoaded] = useState(false)
@@ -30,6 +33,7 @@ export default function App() {
   const [selectedInstance, setSelectedInstance] = useState<AgentInstance | null>(null)
   const [showingInstanceLogs, setShowingInstanceLogs] = useState(false)
   const [selectedService, setSelectedService] = useState<'hi' | 'testing'>('hi')
+  const [isConnected, setIsConnected] = useState(false)
   const wsRef = useRef<WebSocket | null>(null)
   const connectionIdRef = useRef(0)
 
@@ -58,6 +62,7 @@ export default function App() {
       console.log("WebSocket connected");
       setLoading(false);
       setError(null);
+      setIsConnected(true);
     };
 
     ws.onmessage = (event) => {
@@ -111,6 +116,7 @@ export default function App() {
       console.error("WebSocket error:", err);
       setError("Connection to log stream failed. Will attempt to reconnect.");
       setLoading(false);
+      setIsConnected(false);
       ws.close();
     };
 
@@ -119,6 +125,7 @@ export default function App() {
       console.log("WebSocket connection closed. Reconnecting in 5 seconds...");
       setError("Connection lost. Attempting to reconnect...");
       setLoading(false);
+      setIsConnected(false);
       reconnectTimeout = setTimeout(() => {
         if (connectionIdRef.current === thisConnectionId) {
           // Only reconnect if this is still the latest connection
@@ -146,9 +153,9 @@ export default function App() {
 
   if (loading || !historicalLoaded) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-center text-gray-400">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+      <div className="min-h-screen bg-estate-white flex items-center justify-center">
+        <div className="text-center text-estate-secondary">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-estate-green-primary mx-auto mb-4 dark:neon-pulse"></div>
           <p>Loading last 1000 logs...</p>
         </div>
       </div>
@@ -157,10 +164,10 @@ export default function App() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-6 max-w-md">
-          <h2 className="text-red-400 font-semibold mb-2">Connection Error</h2>
-          <p className="text-gray-300">{error}</p>
+      <div className="min-h-screen bg-estate-white flex items-center justify-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md dark:neon-border">
+          <h2 className="text-red-600 font-semibold mb-2">Connection Error</h2>
+          <p className="text-estate-primary">{error}</p>
         </div>
       </div>
     )
@@ -191,29 +198,50 @@ export default function App() {
     setError(null);
   };
 
+  // Handler for selecting an instance
+  const handleInstanceSelect = (instance: AgentInstance | null) => {
+    setSelectedInstance(instance);
+    if (instance) {
+      setShowingInstanceLogs(true);
+    } else {
+      setShowingInstanceLogs(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-estate-white text-estate-primary transition-colors duration-200">
       {/* Header */}
-      <header className="bg-gray-800 border-b border-gray-700 p-4">
+      <header className="bg-estate-white border-b border-estate-light p-4 shadow-sm transition-colors duration-200 dark:neon-border">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">AI Email Agent Dashboard</h1>
-            <p className="text-gray-400 text-sm mt-1">Real-time diagnostic and analysis platform</p>
+            <h1 className="text-2xl font-bold text-estate-green-primary dark:neon-text">Parrot's Admin Dashboard</h1>
+            <p className="text-estate-secondary text-sm mt-1">property of estateparrot.com | dev: shrishp</p>
           </div>
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-sm text-gray-300">Live</span>
+              <div className={`w-3 h-3 rounded-full ${
+                isConnected 
+                  ? "bg-green-500 animate-pulse dark:bg-green-400 dark:neon-pulse" 
+                  : "bg-red-500 dark:bg-red-400"
+              }`}></div>
+              <span className={`text-sm font-medium ${
+                isConnected 
+                  ? "text-estate-primary dark:neon-text" 
+                  : "text-red-500 dark:text-red-400"
+              }`}>
+                {isConnected ? "Live" : "Disconnected"}
+              </span>
             </div>
             <select
               value={selectedService}
               onChange={handleServiceChange}
-              className="ml-4 px-3 py-1.5 bg-gray-700 border border-gray-600 rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="ml-4 px-3 py-1.5 bg-estate-white border border-estate-medium rounded text-estate-primary text-sm focus:outline-none focus:ring-2 focus:ring-estate-green-primary focus:border-estate-green-primary transition-colors duration-200 dark:neon-border dark:neon-focus"
             >
               <option value="hi">Production (hi)</option>
               <option value="testing">Testing</option>
             </select>
-            <span className="text-xs text-gray-400 ml-2">Service: <span className="font-mono text-blue-300">{selectedService}</span></span>
+            <span className="text-xs text-estate-secondary ml-2">Service: <span className="font-mono text-estate-green-primary dark:neon-text">{selectedService}</span></span>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -231,7 +259,7 @@ export default function App() {
             hideNoNewEmails={hideNoNewEmails}
             setHideNoNewEmails={setHideNoNewEmails}
             isFiltered={showingInstanceLogs && selectedInstance != null}
-            onShowAllLogs={() => setShowingInstanceLogs(false)}
+
           />
         </div>
 
@@ -245,10 +273,7 @@ export default function App() {
           <AgentInstancesPanel
             instances={agentInstances}
             selectedInstance={selectedInstance}
-            onSelectInstance={(instance) => {
-              setSelectedInstance(instance);
-              setShowingInstanceLogs(!!instance);
-            }}
+            onSelectInstance={handleInstanceSelect}
           />
         </div>
       </div>
